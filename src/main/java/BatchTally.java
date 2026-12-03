@@ -59,19 +59,41 @@ public class BatchTally {
                 }
             }
         } catch (IOException e) {
-            System.out.println("could not read " + f + ": " + e.getMessage());
+            throw new UncheckedIOException("Could not read shift log " + f, e);
         }
     }
 
     long tally(int threads) throws Exception {
         totals.clear(); heldCases.reset(); warnings.clear();
         ExecutorService pool = Executors.newFixedThreadPool(threads);
-        for (Path f : listData()) pool.execute(() -> processFile(f));
+        Map<Path, Future<?>> pendingFiles = new LinkedHashMap<>();
+        for (Path f : listData()) pendingFiles.put(f, pool.submit(() -> processFile(f)));
         pool.shutdown();
         pool.awaitTermination(1, TimeUnit.MINUTES);
+        for (Map.Entry<Path, Future<?>> pending : pendingFiles.entrySet()) {
+            awaitFile(pending.getKey(), pending.getValue());
+        }
         long grand = 0;
         for (long v : totals.values()) grand += v;
         return grand;
+    }
+
+    // A file that failed must stop the night's report: partial totals printed as final are the
+    // silent miscount the plant could not explain.
+    static void awaitFile(Path file, Future<?> result) throws InterruptedException {
+        try {
+            result.get();
+        } catch (ExecutionException e) {
+            throw new TallyFailedException("Failed to tally shift log " + file, e.getCause());
+        }
+    }
+
+    static final class TallyFailedException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        TallyFailedException(String message, Throwable cause) {
+            super(message, cause);
+        }
     }
 
     void runOnce() throws Exception {
@@ -142,16 +164,19 @@ public class BatchTally {
         String[] e = Files.readString(DATA.resolve("EXPECTED.txt")).trim().split(",");
         long expGrand = Long.parseLong(e[0]), expScalar = Long.parseLong(e[1]);
         int expWarnings = Integer.parseInt(e[2]);
-        AtomicInteger crashedWorkers = new AtomicInteger();
-        Thread.setDefaultUncaughtExceptionHandler((t, ex) -> crashedWorkers.incrementAndGet());
         READERS_OPENED.set(0);
         READERS_CLOSED.set(0);
         int wrong = 0, crashedRuns = 0, shown = 0;
         for (int i = 0; i < runs; i++) {
-            int before = crashedWorkers.get();
             BatchTally job = new BatchTally();
-            long grand = job.tally(threads);
-            boolean crashed = crashedWorkers.get() > before;
+            long grand = -1;
+            boolean crashed = false;
+            try {
+                grand = job.tally(threads);
+            } catch (TallyFailedException failure) {
+                crashed = true;
+                System.out.println("run " + i + ": " + failure.getMessage() + ": " + failure.getCause());
+            }
             boolean bad = grand != expGrand || job.heldCases.sum() != expScalar || job.warnings.size() != expWarnings;
             if (crashed) crashedRuns++;
             if (bad) wrong++;

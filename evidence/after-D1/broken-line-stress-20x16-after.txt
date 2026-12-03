@@ -1,0 +1,32 @@
+run 0: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 0: grand -1 (expected 822257), held cases 73504 (expected 73815), held-run notes 737 (expected 740), a worker thread crashed
+run 1: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 1: grand -1 (expected 822257), held cases 73504 (expected 73815), held-run notes 737 (expected 740), a worker thread crashed
+run 2: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 2: grand -1 (expected 822257), held cases 73504 (expected 73815), held-run notes 737 (expected 740), a worker thread crashed
+run 3: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 3: grand -1 (expected 822257), held cases 73504 (expected 73815), held-run notes 737 (expected 740), a worker thread crashed
+run 4: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 4: grand -1 (expected 822257), held cases 73504 (expected 73815), held-run notes 737 (expected 740), a worker thread crashed
+run 5: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 5: grand -1 (expected 822257), held cases 73504 (expected 73815), held-run notes 737 (expected 740), a worker thread crashed
+run 6: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 6: grand -1 (expected 822257), held cases 73504 (expected 73815), held-run notes 737 (expected 740), a worker thread crashed
+run 7: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 7: grand -1 (expected 822257), held cases 73504 (expected 73815), held-run notes 737 (expected 740), a worker thread crashed
+run 8: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 8: grand -1 (expected 822257), held cases 73504 (expected 73815), held-run notes 737 (expected 740), a worker thread crashed
+run 9: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 9: grand -1 (expected 822257), held cases 73504 (expected 73815), held-run notes 737 (expected 740), a worker thread crashed
+run 10: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 11: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 12: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 13: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 14: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 15: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 16: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 17: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 18: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+run 19: Failed to tally shift log data\LINE_B_shift07.log: java.lang.NumberFormatException: For input string: "1O7"
+--- 20 runs on 16 threads: 20 wrong, 20 with a crashed worker, 0 correct
+--- log readers opened: 3000, closed: 3000

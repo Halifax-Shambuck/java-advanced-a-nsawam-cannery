@@ -1,0 +1,17 @@
+$ java BatchTally run   (BEFORE the D1 fix, commit 416c439)
+Exception in thread "pool-1-thread-4" java.lang.NumberFormatException: For input string: "1O7"
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Long.parseLong(Long.java:594)
+	at java.base/java.lang.Long.parseLong(Long.java:698)
+	at BatchTally.processFile(BatchTally.java:53)
+	at BatchTally.lambda$tally$0(BatchTally.java:69)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Shippable cases per line:
+  LINE_A: 272569
+  LINE_B: 273013
+  LINE_C: 273710
+Held cases: 73504 (737 held runs)
+Grand shippable total: 819292
+exit code: 0
