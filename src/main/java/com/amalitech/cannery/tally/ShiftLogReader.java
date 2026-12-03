@@ -22,7 +22,8 @@ public final class ShiftLogReader {
   }
 
   public void readInto(Path log, ProductionTally tally) {
-    // try-with-resources closes the reader on every exit, including a malformed line mid-file.
+    // Must close on every exit, a bad line mid-file included: unclosed readers exhausted the
+    // server's open files.
     try (BufferedReader reader = logOpener.open(log)) {
       int lineNumber = 0;
       String line;
