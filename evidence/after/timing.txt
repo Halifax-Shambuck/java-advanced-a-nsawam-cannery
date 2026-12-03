@@ -1,0 +1,13 @@
+Wall-clock time for 'stress 300 <threads>' (300 full tallies of 150 files each), after all fixes.
+Same machine (8 CPU cores), measured with date before/after each JVM, 2 repetitions.
+
+threads=1  rep 1   44.04 s   --- 300 runs on 1 threads: 0 wrong, 0 with a crashed worker, 300 correct
+threads=1  rep 2   39.06 s   --- 300 runs on 1 threads: 0 wrong, 0 with a crashed worker, 300 correct
+threads=2  rep 1   21.20 s   --- 300 runs on 2 threads: 0 wrong, 0 with a crashed worker, 300 correct
+threads=2  rep 2   24.01 s   --- 300 runs on 2 threads: 0 wrong, 0 with a crashed worker, 300 correct
+threads=4  rep 1   15.28 s   --- 300 runs on 4 threads: 0 wrong, 0 with a crashed worker, 300 correct
+threads=4  rep 2   17.13 s   --- 300 runs on 4 threads: 0 wrong, 0 with a crashed worker, 300 correct
+threads=8  rep 1   12.78 s   --- 300 runs on 8 threads: 0 wrong, 0 with a crashed worker, 300 correct
+threads=8  rep 2   13.00 s   --- 300 runs on 8 threads: 0 wrong, 0 with a crashed worker, 300 correct
+threads=16 rep 1   11.24 s   --- 300 runs on 16 threads: 0 wrong, 0 with a crashed worker, 300 correct
+threads=16 rep 2   15.14 s   --- 300 runs on 16 threads: 0 wrong, 0 with a crashed worker, 300 correct

@@ -65,11 +65,12 @@ public class BatchTally {
 
     long tally(int threads) throws Exception {
         totals.clear(); heldCases.reset(); warnings.clear();
-        ExecutorService pool = Executors.newFixedThreadPool(threads);
         Map<Path, Future<?>> pendingFiles = new LinkedHashMap<>();
-        for (Path f : listData()) pendingFiles.put(f, pool.submit(() -> processFile(f)));
-        pool.shutdown();
-        pool.awaitTermination(1, TimeUnit.MINUTES);
+        // close() shuts the pool down and waits for every task, on every exit path, with no
+        // timeout that could expire unnoticed.
+        try (ExecutorService pool = Executors.newFixedThreadPool(threads)) {
+            for (Path f : listData()) pendingFiles.put(f, pool.submit(() -> processFile(f)));
+        }
         for (Map.Entry<Path, Future<?>> pending : pendingFiles.entrySet()) {
             awaitFile(pending.getKey(), pending.getValue());
         }
