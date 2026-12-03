@@ -1,0 +1,14 @@
+$ java com.amalitech.cannery.cli.BatchTally run   (a directory named LINE_C_shift99.log: the log cannot be read at all)
+Exception in thread "main" com.amalitech.cannery.tally.TallyFailedException: Failed to tally shift log data\LINE_C_shift99.log
+	at com.amalitech.cannery.tally.TallyJob.awaitLog(TallyJob.java:57)
+	at com.amalitech.cannery.tally.TallyJob.tally(TallyJob.java:33)
+	at com.amalitech.cannery.cli.BatchTally.run(BatchTally.java:50)
+	at com.amalitech.cannery.cli.BatchTally.main(BatchTally.java:43)
+Caused by: java.io.UncheckedIOException: Could not read shift log data\LINE_C_shift99.log
+	at com.amalitech.cannery.tally.ShiftLogReader.readInto(ShiftLogReader.java:41)
+	at com.amalitech.cannery.tally.TallyJob.lambda$submitEveryLog$0(TallyJob.java:45)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+exit code: 1

@@ -97,6 +97,9 @@ class ProductionTallyTest {
     assertAll(
         () -> assertEquals((long) THREADS * standardPerThread, result.grandShippableTotal()),
         () -> assertEquals(2L * THREADS * heldPerThread, result.heldCases()),
-        () -> assertEquals(THREADS * heldPerThread, result.heldRunCount()));
+        () -> assertEquals(THREADS * heldPerThread, result.heldRunCount()),
+        () -> assertEquals(
+            (long) THREADS * standardPerThread, result.reconciliation().standardRecords()),
+        () -> assertEquals((long) THREADS * heldPerThread, result.reconciliation().heldRecords()));
   }
 }

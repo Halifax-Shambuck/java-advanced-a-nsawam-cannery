@@ -1,0 +1,11 @@
+$ java com.amalitech.cannery.cli.BatchTally run   (line 30 of LINE_B_shift07.log changed to ...,1O7)
+RECONCILIATION FAILED: 1 records excluded from the totals below
+Shippable cases per line:
+  LINE_A: 272569
+  LINE_B: 275909
+  LINE_C: 273710
+Held cases: 73815 (740 held runs)
+Grand shippable total: 822188
+Reconciliation: 9000 records read = 8259 standard + 740 quality-hold + 1 rejected
+  excluded data\LINE_B_shift07.log:30: invalid record 'LINE_B,LINE_B-S7-30,STANDARD,1O7': For input string: "1O7"
+exit code: 2

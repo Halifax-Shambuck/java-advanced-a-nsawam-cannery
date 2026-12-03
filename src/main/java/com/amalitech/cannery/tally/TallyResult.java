@@ -9,9 +9,13 @@ import java.util.Set;
  * @param shippableByLine shippable cases per production line
  * @param heldCases quality-hold cases, counted apart because held stock cannot ship yet
  * @param holdNotes one note per held run, for the morning shift
+ * @param reconciliation proof that every record read was counted or listed as rejected
  */
 public record TallyResult(
-    Map<String, Long> shippableByLine, long heldCases, Set<String> holdNotes) {
+    Map<String, Long> shippableByLine,
+    long heldCases,
+    Set<String> holdNotes,
+    Reconciliation reconciliation) {
 
   // Records are only shallowly immutable: copy the collections so nobody can change a result
   // after it is made, including the live concurrent maps it was built from.

@@ -1,0 +1,10 @@
+$ java com.amalitech.cannery.cli.BatchTally run   (the real sample data)
+Shippable cases per line:
+  LINE_A: 272569
+  LINE_B: 275978
+  LINE_C: 273710
+Held cases: 73815 (740 held runs)
+Grand shippable total: 822257
+Reconciliation: 9000 records read = 8260 standard + 740 quality-hold + 0 rejected
+All records accounted for.
+exit code: 0

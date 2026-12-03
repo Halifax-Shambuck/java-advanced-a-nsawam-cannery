@@ -49,7 +49,8 @@ public final class StressHarness {
   private RunCheck checkOneRun(int run, int threads) throws IOException, InterruptedException {
     try {
       TallyResult result = job.tally(threads);
-      return new RunCheck(expected.matches(result), false, describe(run, result));
+      boolean correct = expected.matches(result) && result.reconciliation().isClean();
+      return new RunCheck(correct, false, describe(run, result));
     } catch (TallyFailedException failure) {
       String description = "run " + run + ": a worker task failed: " + failure.getMessage()
           + ": " + failure.getCause();
@@ -61,7 +62,8 @@ public final class StressHarness {
     return "run " + run
         + ": grand " + result.grandShippableTotal() + " (expected " + expected.grandShippable()
         + "), held cases " + result.heldCases() + " (expected " + expected.heldCases()
-        + "), held-run notes " + result.heldRunCount() + " (expected " + expected.heldRuns() + ")";
+        + "), held-run notes " + result.heldRunCount() + " (expected " + expected.heldRuns()
+        + "), rejected records " + result.reconciliation().rejectedCount();
   }
 
   private record RunCheck(boolean correct, boolean crashed, String description) {}

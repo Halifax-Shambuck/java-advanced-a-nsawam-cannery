@@ -11,6 +11,7 @@ import com.amalitech.cannery.parsing.ShiftLogFormat;
 import com.amalitech.cannery.tally.ShiftLogReader;
 import com.amalitech.cannery.tally.TallyJob;
 import com.amalitech.cannery.testsupport.SampleLogs;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -55,7 +56,7 @@ class StressHarnessTest {
   @Test
   void aFailingRunIsCountedAsCrashedNotHidden() throws Exception {
     ExpectedTotals expected = SampleLogs.writeDay(logDirectory, LOG_COUNT);
-    SampleLogs.write(logDirectory, "LINE_A_shift99.log", "LINE_A,R1,STANDARD,1O7");
+    Files.createDirectory(logDirectory.resolve("LINE_A_shift99.log"));
 
     StressOutcome outcome = harness(expected).run(new StressSettings(3, 4));
 
@@ -63,6 +64,19 @@ class StressHarnessTest {
         () -> assertEquals(3, outcome.crashedRuns()),
         () -> assertEquals(3, outcome.wrongRuns()),
         () -> assertTrue(outcome.sampleFailures().get(0).contains("LINE_A_shift99.log")));
+  }
+
+  @Test
+  void aRunWithRejectedRecordsIsWrongEvenIfTotalsMatch() throws Exception {
+    ExpectedTotals expected = SampleLogs.writeDay(logDirectory, LOG_COUNT);
+    SampleLogs.write(logDirectory, "LINE_A_shift99.log", "LINE_A,R1,STANDARD,1O7");
+
+    StressOutcome outcome = harness(expected).run(new StressSettings(3, 4));
+
+    assertAll(
+        () -> assertEquals(3, outcome.wrongRuns()),
+        () -> assertEquals(0, outcome.crashedRuns()),
+        () -> assertTrue(outcome.sampleFailures().get(0).endsWith("rejected records 1")));
   }
 
   @Test

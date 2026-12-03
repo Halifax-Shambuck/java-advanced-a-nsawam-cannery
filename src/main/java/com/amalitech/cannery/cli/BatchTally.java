@@ -11,6 +11,7 @@ import com.amalitech.cannery.stress.StressHarness;
 import com.amalitech.cannery.stress.StressSettings;
 import com.amalitech.cannery.tally.ShiftLogReader;
 import com.amalitech.cannery.tally.TallyJob;
+import com.amalitech.cannery.tally.TallyResult;
 import java.io.IOException;
 import java.nio.file.Path;
 
@@ -30,6 +31,7 @@ public final class BatchTally {
   private static final int COMMAND_ARGUMENT = 0;
   private static final int RUNS_ARGUMENT = 1;
   private static final int THREADS_ARGUMENT = 2;
+  private static final int EXIT_RECORDS_EXCLUDED = 2;
 
   private BatchTally() {}
 
@@ -42,9 +44,14 @@ public final class BatchTally {
     }
   }
 
+  // A non-zero exit lets the scheduler that runs the night job flag the morning that the totals
+  // are incomplete, even if nobody reads the banner.
   private static void run() throws IOException, InterruptedException {
-    TallyJob job = newTallyJob(new TrackedLogOpener());
-    new TallyReport(System.out).print(job.tally(RUN_THREADS));
+    TallyResult result = newTallyJob(new TrackedLogOpener()).tally(RUN_THREADS);
+    new TallyReport(System.out).print(result);
+    if (!result.reconciliation().isClean()) {
+      System.exit(EXIT_RECORDS_EXCLUDED);
+    }
   }
 
   private static void stress(StressSettings settings) throws IOException, InterruptedException {

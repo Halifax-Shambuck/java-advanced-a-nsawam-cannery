@@ -1,6 +1,6 @@
 package com.amalitech.cannery.tally;
 
-import com.amalitech.cannery.domain.ProductionRun;
+import com.amalitech.cannery.io.LogLine;
 import com.amalitech.cannery.io.LogLocation;
 import com.amalitech.cannery.io.LogOpener;
 import com.amalitech.cannery.parsing.MalformedRecordException;
@@ -21,26 +21,35 @@ public final class ShiftLogReader {
     this.format = format;
   }
 
+  /**
+   * Counts every line of the log into the tally; a line that cannot be parsed is set aside as a
+   * rejected record.
+   *
+   * @throws UncheckedIOException if the log cannot be read, since then nobody knows what it held
+   */
   public void readInto(Path log, ProductionTally tally) {
     // Must close on every exit, a bad line mid-file included: unclosed readers exhausted the
     // server's open files.
     try (BufferedReader reader = logOpener.open(log)) {
       int lineNumber = 0;
-      String line;
-      while ((line = reader.readLine()) != null) {
+      String text;
+      while ((text = reader.readLine()) != null) {
         lineNumber++;
-        tally.record(parseAt(new LogLocation(log, lineNumber), line));
+        recordOrReject(new LogLine(new LogLocation(log, lineNumber), text), tally);
       }
     } catch (IOException e) {
       throw new UncheckedIOException("Could not read shift log " + log, e);
     }
   }
 
-  private ProductionRun parseAt(LogLocation location, String line) {
+  // One bad line must not stop the whole night's report, nor vanish: it is kept with its file and
+  // line number, and the report flags the night as not reconciled.
+  private void recordOrReject(LogLine line, ProductionTally tally) {
+    tally.countRecordRead();
     try {
-      return format.parse(line);
+      tally.record(format.parse(line.text()));
     } catch (MalformedRecordException malformed) {
-      throw new MalformedRecordException(location + ": " + malformed.getMessage(), malformed);
+      tally.reject(new RejectedRecord(line.location(), malformed.getMessage()));
     }
   }
 }

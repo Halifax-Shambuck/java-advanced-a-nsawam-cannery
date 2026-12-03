@@ -4,17 +4,18 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.amalitech.cannery.io.LogOpener;
 import com.amalitech.cannery.io.TrackedLogOpener;
-import com.amalitech.cannery.parsing.MalformedRecordException;
 import com.amalitech.cannery.parsing.ShiftLogFormat;
 import com.amalitech.cannery.testsupport.SampleLogs;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -47,26 +48,31 @@ class ShiftLogReaderTest {
   }
 
   @Test
-  void malformedLineIsReportedWithFileAndLineNumber() throws IOException {
+  void malformedLineIsSetAsideWithFileAndLineAndReadingContinues() throws IOException {
     Path log = SampleLogs.write(logDirectory, "LINE_B_shift07.log",
-        "LINE_B,R1,STANDARD,10", "LINE_B,R2,STANDARD,1O7");
+        "LINE_B,R1,STANDARD,10", "LINE_B,R2,STANDARD,1O7", "LINE_B,R3,STANDARD,5");
 
-    MalformedRecordException rejected = assertThrows(
-        MalformedRecordException.class, () -> reader(trackedOpener).readInto(log, tally));
+    reader(trackedOpener).readInto(log, tally);
 
-    assertEquals(
-        log + ":2: invalid record 'LINE_B,R2,STANDARD,1O7': For input string: \"1O7\"",
-        rejected.getMessage());
+    TallyResult result = tally.result();
+    assertAll(
+        () -> assertEquals(Map.of("LINE_B", 15L), result.shippableByLine()),
+        () -> assertEquals(
+            List.of(log + ":2: invalid record 'LINE_B,R2,STANDARD,1O7': For input string: \"1O7\""),
+            result.reconciliation().rejectedRecords().stream().map(Object::toString).toList()),
+        () -> assertTrue(result.reconciliation().reconciles()));
   }
 
   @Test
-  void readerIsClosedEvenWhenALineIsMalformed() throws IOException {
-    Path log = SampleLogs.write(logDirectory, "LINE_B_shift07.log", "LINE_B,R1,REWORK,10");
+  void unknownRunTypeIsRejectedNotDropped() throws IOException {
+    Path log = SampleLogs.write(logDirectory, "LINE_A_shift01.log", "LINE_A,R1,REWORK,90");
 
-    assertThrows(MalformedRecordException.class, () -> reader(trackedOpener).readInto(log, tally));
+    reader(trackedOpener).readInto(log, tally);
 
+    Reconciliation reconciliation = tally.result().reconciliation();
     assertAll(
-        () -> assertEquals(1, trackedOpener.openedCount()),
+        () -> assertEquals(1, reconciliation.recordsRead()),
+        () -> assertEquals(1, reconciliation.rejectedCount()),
         () -> assertEquals(1, trackedOpener.closedCount()));
   }
 

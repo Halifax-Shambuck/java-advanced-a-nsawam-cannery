@@ -2,17 +2,19 @@ package com.amalitech.cannery.tally;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.amalitech.cannery.io.ShiftLogDirectory;
 import com.amalitech.cannery.io.TrackedLogOpener;
-import com.amalitech.cannery.parsing.MalformedRecordException;
 import com.amalitech.cannery.parsing.ShiftLogFormat;
 import com.amalitech.cannery.stress.ExpectedTotals;
 import com.amalitech.cannery.testsupport.SampleLogs;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
@@ -35,23 +37,37 @@ class TallyJobTest {
 
     assertAll(
         () -> assertTrue(expected.matches(result)),
+        () -> assertTrue(result.reconciliation().isClean()),
         () -> assertEquals(LOG_COUNT, logOpener.openedCount()),
         () -> assertEquals(LOG_COUNT, logOpener.closedCount()));
   }
 
   @Test
-  void aFailedLogStopsTheTallyAndIsNamed() throws IOException {
+  void anUnreadableLogStopsTheTallyAndIsNamed() throws IOException {
     SampleLogs.writeDay(logDirectory, LOG_COUNT);
-    Path brokenLog =
-        SampleLogs.write(logDirectory, "LINE_B_shift99.log", "LINE_B,R1,STANDARD,1O7");
+    Path unreadableLog = Files.createDirectory(logDirectory.resolve("LINE_B_shift99.log"));
 
     TallyFailedException failure =
         assertThrows(TallyFailedException.class, () -> newJob().tally(THREADS));
 
     assertAll(
-        () -> assertEquals("Failed to tally shift log " + brokenLog, failure.getMessage()),
-        () -> assertInstanceOf(MalformedRecordException.class, failure.getCause()),
+        () -> assertEquals("Failed to tally shift log " + unreadableLog, failure.getMessage()),
+        () -> assertInstanceOf(UncheckedIOException.class, failure.getCause()),
         () -> assertEquals(logOpener.openedCount(), logOpener.closedCount()));
+  }
+
+  @Test
+  void aMalformedLineIsExcludedFromTotalsAndFlagged() throws Exception {
+    ExpectedTotals clean = SampleLogs.writeDay(logDirectory, LOG_COUNT);
+    SampleLogs.write(logDirectory, "LINE_B_shift99.log", "LINE_B,R1,STANDARD,1O7");
+
+    TallyResult result = newJob().tally(THREADS);
+
+    assertAll(
+        () -> assertTrue(clean.matches(result)),
+        () -> assertEquals(1, result.reconciliation().rejectedCount()),
+        () -> assertTrue(result.reconciliation().reconciles()),
+        () -> assertFalse(result.reconciliation().isClean()));
   }
 
   private TallyJob newJob() {

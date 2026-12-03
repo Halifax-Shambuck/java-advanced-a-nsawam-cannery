@@ -1,0 +1,11 @@
+$ java com.amalitech.cannery.cli.BatchTally run   (a REWORK line appended to LINE_A_shift01.log)
+RECONCILIATION FAILED: 1 records excluded from the totals below
+Shippable cases per line:
+  LINE_A: 272569
+  LINE_B: 275978
+  LINE_C: 273710
+Held cases: 73815 (740 held runs)
+Grand shippable total: 822257
+Reconciliation: 9001 records read = 8260 standard + 740 quality-hold + 1 rejected
+  excluded data\LINE_A_shift01.log:61: unknown run type 'REWORK' in run LINE_A-S1-61
+exit code: 2
