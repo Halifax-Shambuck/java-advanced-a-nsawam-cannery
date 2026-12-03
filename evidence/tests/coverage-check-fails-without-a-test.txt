@@ -1,0 +1,5 @@
+$ (TallyCommandsTest.noCommandMeansRun temporarily removed) mvn clean verify
+[INFO] Tests run: 110, Failures: 0, Errors: 0, Skipped: 0
+[WARNING] Rule violated for bundle nsawam-cannery: instructions covered ratio is 0.99, but expected minimum is 1.00
+[WARNING] Rule violated for bundle nsawam-cannery: branches covered ratio is 0.98, but expected minimum is 1.00
+[ERROR] BUILD FAILURE

@@ -191,9 +191,10 @@ Notes on reading the table:
 
 16 threads are about 3.5x faster than 1, and every run is correct. No lock is shared across the whole tally.
 
-**The tests have teeth (`evidence/tests/`):** 96 JUnit tests. With D2 or D3 deliberately put back into
-`ProductionTally`, the repeated concurrency test fails **20 out of 20** times (for example, expected 28800
-but was 26624).
+**The tests have teeth (`evidence/tests/`):** 111 JUnit tests, and `mvn verify` fails below 100%
+statement and branch coverage (removing a single test makes it fail). With D2 or D3 deliberately
+put back into `ProductionTally`, the repeated concurrency test fails **20 out of 20** times (for
+example, expected 28800 but was 26624).
 
 ## 6. Design notes
 
@@ -239,7 +240,8 @@ report exposes the fourth if it is forgotten.
 One 200-line class did seven jobs. It is now seven packages with one reason to change each: `domain`
 (run kinds), `parsing` (the text format), `io` (finding and opening logs), `tally` (counting in
 parallel), `report` (what the plant reads), `stress` (proof under load), `samples` (sample logs), plus
-`cli`, which only wires them together. Constructors only assign fields; collaborators are passed in
+`cli`, which only wires them together (`TallyCommands` returns the exit code; `BatchTally` only passes
+it to `System.exit`). Constructors only assign fields; collaborators are passed in
 (`ShiftLogReader` depends on the `LogOpener` interface, so tests can make opening fail). The reader
 counters that were `static` globals are now instance state. `TallyResult` is an immutable record with
 defensive copies, because a `final` reference to a live concurrent map would not be enough. The output of

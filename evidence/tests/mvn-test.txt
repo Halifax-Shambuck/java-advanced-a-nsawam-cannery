@@ -1,15 +1,50 @@
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.184 s -- in com.amalitech.cannery.datagen.DataGeneratorTest
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.246 s -- in com.amalitech.cannery.domain.ProductionRunTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.amalitech.cannery.io.ShiftLogDirectoryTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in com.amalitech.cannery.io.TrackedLogOpenerTest
-[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.087 s -- in com.amalitech.cannery.parsing.ShiftLogFormatTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.amalitech.cannery.report.StressReportTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.amalitech.cannery.report.TallyReportTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.amalitech.cannery.stress.ExpectedTotalsTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.893 s -- in com.amalitech.cannery.stress.StressHarnessTest
-[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.486 s -- in com.amalitech.cannery.tally.ProductionTallyTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.282 s -- in com.amalitech.cannery.tally.ShiftLogReaderTest
-[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.121 s -- in com.amalitech.cannery.tally.TallyJobTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.amalitech.cannery.tally.TallyResultTest
-[INFO] Tests run: 84, Failures: 0, Errors: 0, Skipped: 0
+$ mvn clean verify
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.cli.TallyCommandsTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.domain.ProductionRunTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.io.ShiftLogDirectoryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.io.TrackedLogOpenerTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.parsing.ShiftLogFormatTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.report.StressReportTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.report.TallyReportTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.samples.SampleLogGeneratorTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.stress.ExpectedTotalsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.stress.StressHarnessTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.stress.StressSettingsTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.tally.ProductionTallyTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.tally.ReconciliationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.tally.ShiftLogReaderTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.tally.TallyJobTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.nsawam.cannery.tally.TallyResultTest
+[INFO] Tests run: 111, Failures: 0, Errors: 0, Skipped: 0
+[INFO] All coverage checks have been met.
 [INFO] BUILD SUCCESS
+
+Coverage per class (target/site/jacoco/jacoco.csv): missed instructions, missed branches, missed lines
+  com.nsawam.cannery.parsing.ShiftLogFormat: 0, 0, 0
+  com.nsawam.cannery.parsing.MalformedRecordException: 0, 0, 0
+  com.nsawam.cannery.cli.TallyCommands: 0, 0, 0
+  com.nsawam.cannery.tally.ShiftLogReader: 0, 0, 0
+  com.nsawam.cannery.tally.Reconciliation: 0, 0, 0
+  com.nsawam.cannery.tally.ProductionTally: 0, 0, 0
+  com.nsawam.cannery.tally.RejectedRecord: 0, 0, 0
+  com.nsawam.cannery.tally.TallyFailedException: 0, 0, 0
+  com.nsawam.cannery.tally.TallyJob: 0, 0, 0
+  com.nsawam.cannery.tally.TallyResult: 0, 0, 0
+  com.nsawam.cannery.report.TallyReport: 0, 0, 0
+  com.nsawam.cannery.report.StressReport: 0, 0, 0
+  com.nsawam.cannery.io.LogLine: 0, 0, 0
+  com.nsawam.cannery.io.TrackedLogOpener: 0, 0, 0
+  com.nsawam.cannery.io.ShiftLogDirectory: 0, 0, 0
+  com.nsawam.cannery.io.TrackedLogOpener.CountingReader: 0, 0, 0
+  com.nsawam.cannery.io.LogLocation: 0, 0, 0
+  com.nsawam.cannery.stress.ExpectedTotals: 0, 0, 0
+  com.nsawam.cannery.stress.StressHarness: 0, 0, 0
+  com.nsawam.cannery.stress.StressHarness.RunCheck: 0, 0, 0
+  com.nsawam.cannery.stress.StressOutcome: 0, 0, 0
+  com.nsawam.cannery.stress.StressSettings: 0, 0, 0
+  com.nsawam.cannery.domain.RunFields: 0, 0, 0
+  com.nsawam.cannery.domain.StandardRun: 0, 0, 0
+  com.nsawam.cannery.domain.QualityHoldRun: 0, 0, 0
+  com.nsawam.cannery.samples.SampleLogGenerator.ShiftSlot: 0, 0, 0
+  com.nsawam.cannery.samples.SampleLogGenerator: 0, 0, 0
+  (BatchTally is excluded from the check: it holds only main, which calls System.exit)

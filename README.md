@@ -21,7 +21,8 @@ repository root, because the job reads `data/` from the current folder.
 
 ```bash
 mvn compile                     # build
-mvn test                        # 96 unit and integration tests, including repeated concurrency tests
+mvn test                        # 111 unit and integration tests, including repeated concurrency tests
+mvn verify                      # the tests, then fails the build below 100% coverage (target/site/jacoco)
 
 # run the night job once: the line totals, then the reconciliation
 java -cp target/classes com.nsawam.cannery.cli.BatchTally run
@@ -46,7 +47,8 @@ java -cp target/classes com.nsawam.cannery.cli.BatchTally generate
 
 ```
 src/main/java/com/nsawam/cannery/
-  cli/       BatchTally: the commands; wires everything together
+  cli/       TallyCommands: the commands and exit codes, wiring everything together;
+             BatchTally: main only
   domain/    ProductionRun (sealed) with StandardRun and QualityHoldRun records
   parsing/   ShiftLogFormat: the text form of a log line, both ways
   io/        finding and opening shift logs (with open/close counting)
@@ -60,7 +62,8 @@ evidence/
   after-D1/        forced-failure scenarios (corrupt line, unreadable file), old vs new build
   after/           final stress set and timing (1 to 16 threads)
   after-D7/, after-refactor/   sealed types: REWORK compile check, generator byte-for-byte check
-  tests/           test summary, and tests failing when a fixed defect is put back
+  tests/           test and coverage summary, the coverage check failing when a test is removed,
+                   and tests failing when a fixed defect is put back
   improvement/     reconciliation on a clean night, a corrupt line, a REWORK line, an unreadable file
 ```
 
