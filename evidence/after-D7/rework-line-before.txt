@@ -1,0 +1,8 @@
+$ java BatchTally run   (BEFORE: commit 4916fd5, a REWORK line added to LINE_A_shift01.log)
+Shippable cases per line:
+  LINE_A: 272569
+  LINE_B: 275978
+  LINE_C: 273710
+Held cases: 73815 (740 held runs)
+Grand shippable total: 822257
+exit code: 0

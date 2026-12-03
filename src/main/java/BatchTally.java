@@ -1,3 +1,7 @@
+import com.amalitech.cannery.domain.ProductionRun;
+import com.amalitech.cannery.domain.QualityHoldRun;
+import com.amalitech.cannery.domain.StandardRun;
+import com.amalitech.cannery.parsing.ShiftLogParser;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -16,6 +20,7 @@ public class BatchTally {
     static final int FILES = 150;
     static final int RECORDS_PER_FILE = 60;
     static final Path DATA = Paths.get("data");
+    static final ShiftLogParser PARSER = new ShiftLogParser();
 
     // Shippable cases per production line. ConcurrentHashMap.merge() adds to a line's total as one
     // atomic step per key, so two threads adding to the same line can no longer overwrite each other.
@@ -46,20 +51,22 @@ public class BatchTally {
         try (BufferedReader r = openLog(f)) {
             String line;
             while ((line = r.readLine()) != null) {
-                String[] p = line.split(",");
-                String key = p[0];
-                String id = p[1];
-                String type = p[2];
-                long value = Long.parseLong(p[3]);
-                if (type.equals("STANDARD")) {
-                    totals.merge(key, value, Long::sum);
-                } else if (type.equals("QUALITY_HOLD")) {
-                    heldCases.add(value);
-                    warnings.add("Held: " + value + " cases on " + key + ", run " + id);
-                }
+                record(PARSER.parse(line));
             }
         } catch (IOException e) {
             throw new UncheckedIOException("Could not read shift log " + f, e);
+        }
+    }
+
+    // No default branch on purpose: adding a new kind of ProductionRun makes this switch fail to
+    // compile until the new kind is counted, instead of silently dropping it.
+    void record(ProductionRun run) {
+        switch (run) {
+            case StandardRun standard -> totals.merge(standard.lineId(), standard.cases(), Long::sum);
+            case QualityHoldRun held -> {
+                heldCases.add(held.cases());
+                warnings.add(held.holdNote());
+            }
         }
     }
 

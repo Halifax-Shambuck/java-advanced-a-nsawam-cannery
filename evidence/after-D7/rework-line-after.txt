@@ -1,0 +1,10 @@
+$ java BatchTally run   (AFTER the sealed-type refactor, same data)
+Exception in thread "main" BatchTally$TallyFailedException: Failed to tally shift log data\LINE_A_shift01.log
+	at BatchTally.awaitFile(BatchTally.java:95)
+	at BatchTally.tally(BatchTally.java:82)
+	at BatchTally.runOnce(BatchTally.java:108)
+	at BatchTally.main(BatchTally.java:45)
+Caused by: com.amalitech.cannery.parsing.MalformedRecordException: unknown run type 'REWORK' in run LINE_A-S1-61
+	at com.amalitech.cannery.parsing.ShiftLogParser.toRun(ShiftLogParser.java:45)
+	at com.amalitech.cannery.parsing.ShiftLogParser.parse(ShiftLogParser.java:31)
+exit code: 1

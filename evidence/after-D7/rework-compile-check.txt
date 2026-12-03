@@ -1,0 +1,8 @@
+Compile check: in a temporary copy of the source, ReworkRun was added to ProductionRun's permits
+list (and as a record). Nothing else was changed. javac output:
+
+src\main\java\BatchTally.java:64: error: the switch statement does not cover all possible input values
+        switch (run) {
+        ^
+1 error
+javac exit code: 1
