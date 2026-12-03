@@ -1,0 +1,12 @@
+run 0: grand 822257 (expected 822257), held cases 73605 (expected 73815), held-run notes 740 (expected 740)
+run 4: grand 822257 (expected 822257), held cases 73572 (expected 73815), held-run notes 740 (expected 740)
+run 5: grand 822257 (expected 822257), held cases 73655 (expected 73815), held-run notes 740 (expected 740)
+run 7: grand 822257 (expected 822257), held cases 73706 (expected 73815), held-run notes 740 (expected 740)
+run 8: grand 822257 (expected 822257), held cases 73483 (expected 73815), held-run notes 740 (expected 740)
+run 11: grand 822257 (expected 822257), held cases 73584 (expected 73815), held-run notes 740 (expected 740)
+run 12: grand 822257 (expected 822257), held cases 73718 (expected 73815), held-run notes 740 (expected 740)
+run 13: grand 822257 (expected 822257), held cases 73675 (expected 73815), held-run notes 740 (expected 740)
+run 15: grand 822257 (expected 822257), held cases 73587 (expected 73815), held-run notes 740 (expected 740)
+run 16: grand 822257 (expected 822257), held cases 73732 (expected 73815), held-run notes 740 (expected 740)
+--- 200 runs on 16 threads: 112 wrong, 0 with a crashed worker, 88 correct
+--- log readers opened: 30000, closed: 30000

@@ -17,7 +17,9 @@ public class BatchTally {
     static final Path DATA = Paths.get("data");
 
     // Shared tallies. These are final, so they are safe to share... right?
-    final Map<String, Long> totals = new HashMap<>();   // shippable cases per production line
+    // Shippable cases per production line. ConcurrentHashMap.merge() adds to a line's total as one
+    // atomic step per key, so two threads adding to the same line can no longer overwrite each other.
+    final Map<String, Long> totals = new ConcurrentHashMap<>();
     long heldCases = 0;                                   // quality-hold cases, counted apart
     // One note per held run, for the morning shift. A concurrent set because many threads add at
     // once and a note must appear exactly once: its add() is an atomic "insert if absent".
@@ -48,7 +50,7 @@ public class BatchTally {
                 String type = p[2];
                 long value = Long.parseLong(p[3]);
                 if (type.equals("STANDARD")) {
-                    totals.put(key, totals.getOrDefault(key, 0L) + value);
+                    totals.merge(key, value, Long::sum);
                 } else if (type.equals("QUALITY_HOLD")) {
                     heldCases = heldCases + value;
                     warnings.add("Held: " + value + " cases on " + key + ", run " + id);
