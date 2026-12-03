@@ -4,6 +4,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.LongAdder;
 
 // Nsawam Cannery: nightly production tally.
 // Reads the day's shift logs, one file per production line per shift, and totals
@@ -16,11 +17,12 @@ public class BatchTally {
     static final int RECORDS_PER_FILE = 60;
     static final Path DATA = Paths.get("data");
 
-    // Shared tallies. These are final, so they are safe to share... right?
     // Shippable cases per production line. ConcurrentHashMap.merge() adds to a line's total as one
     // atomic step per key, so two threads adding to the same line can no longer overwrite each other.
     final Map<String, Long> totals = new ConcurrentHashMap<>();
-    long heldCases = 0;                                   // quality-hold cases, counted apart
+    // Quality-hold cases, counted apart. LongAdder because many threads add and the total is read
+    // only once, after every task has finished; sum() is exact at that point.
+    final LongAdder heldCases = new LongAdder();
     // One note per held run, for the morning shift. A concurrent set because many threads add at
     // once and a note must appear exactly once: its add() is an atomic "insert if absent".
     final Set<String> warnings = ConcurrentHashMap.newKeySet();
@@ -52,7 +54,7 @@ public class BatchTally {
                 if (type.equals("STANDARD")) {
                     totals.merge(key, value, Long::sum);
                 } else if (type.equals("QUALITY_HOLD")) {
-                    heldCases = heldCases + value;
+                    heldCases.add(value);
                     warnings.add("Held: " + value + " cases on " + key + ", run " + id);
                 }
             }
@@ -62,7 +64,7 @@ public class BatchTally {
     }
 
     long tally(int threads) throws Exception {
-        totals.clear(); heldCases = 0; warnings.clear();
+        totals.clear(); heldCases.reset(); warnings.clear();
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         for (Path f : listData()) pool.execute(() -> processFile(f));
         pool.shutdown();
@@ -76,7 +78,7 @@ public class BatchTally {
         long grand = tally(8);
         System.out.println("Shippable cases per line:");
         new TreeMap<>(totals).forEach((k, v) -> System.out.println("  " + k + ": " + v));
-        System.out.println("Held cases: " + heldCases + " (" + warnings.size() + " held runs)");
+        System.out.println("Held cases: " + heldCases.sum() + " (" + warnings.size() + " held runs)");
         System.out.println("Grand shippable total: " + grand);
     }
 
@@ -150,12 +152,12 @@ public class BatchTally {
             BatchTally job = new BatchTally();
             long grand = job.tally(threads);
             boolean crashed = crashedWorkers.get() > before;
-            boolean bad = grand != expGrand || job.heldCases != expScalar || job.warnings.size() != expWarnings;
+            boolean bad = grand != expGrand || job.heldCases.sum() != expScalar || job.warnings.size() != expWarnings;
             if (crashed) crashedRuns++;
             if (bad) wrong++;
             if ((crashed || bad) && shown++ < 10) {
                 System.out.println("run " + i + ": grand " + grand + " (expected " + expGrand + "), held cases "
-                        + job.heldCases + " (expected " + expScalar + "), held-run notes " + job.warnings.size()
+                        + job.heldCases.sum() + " (expected " + expScalar + "), held-run notes " + job.warnings.size()
                         + " (expected " + expWarnings + ")" + (crashed ? ", a worker thread crashed" : ""));
             }
         }
