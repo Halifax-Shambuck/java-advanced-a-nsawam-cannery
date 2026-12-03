@@ -142,3 +142,154 @@ silent ones can cost a recall.
 7. D7: a sealed `ProductionRun` hierarchy with an exhaustive `switch` (no `default`).
 
 Evidence after each fix, design notes and the improvement are added to this file as the work proceeds.
+
+---
+
+*Sections 1-4 above were committed before any code change (commit `ef5078b`). Everything below was
+added after the fixes.*
+
+## 5. Evidence: before and after, one fix at a time
+
+Each fix was its own commit, and the stress harness was re-run after every one (`stress 200 16` three
+times, `stress 200 2`, `stress 50 1`). Raw output is in `evidence/<folder>/`. Each fix moved exactly
+the number it targeted, which ties every change in the results to one cause.
+
+| Step | Commit | Fix | Wrong runs, 200x16 (x3) | Crashed runs | Readers opened / closed | Evidence |
+|---|---|---|---|---|---|---|
+| Before | `8ad8654` | none | 200 / 200 / 200 | 32 / 37 / 31 | 30000 / **0** | `before/` |
+| D5 | `7a1e923` | try-with-resources on the reader (NIO.2 `Files.newInputStream`) | 200 / 200 / 200 | 36 / 51 / 39 | 30000 / **30000** | `after-D5/` |
+| D4 | `ce2c44b` | notes in `ConcurrentHashMap.newKeySet()` | 200 / 200 / 200 | **0 / 0 / 0** | balanced | `after-D4/` |
+| D2 | `5c54a82` | `ConcurrentHashMap.merge(line, cases, Long::sum)` | **96 / 108 / 112** | 0 | balanced | `after-D2/` |
+| D3 | `416c439` | `LongAdder` for held cases | **0 / 0 / 0** | 0 | balanced | `after-D3/` |
+| D1 | `2a4e7ac` | `submit` + `Future.get()` + `TallyFailedException` | 0 | 0 | balanced | `after-D1/` |
+| D6 | `4916fd5` | executor in try-with-resources | 0 | 0 | balanced | `after/` |
+
+Notes on reading the table:
+
+- **After D5** readers balance *even in runs where workers crashed*: try-with-resources closes on the
+  exception path too. Wrong totals are untouched, as expected.
+- **After D4** the crashes stop and held-run notes are 740 in every run, but the grand total is still wrong.
+- **After D2** every remaining wrong run is wrong *only* in held cases. That isolates D3.
+- **After D3** all runs are correct, and `run` matches an independent `awk` total of the data exactly.
+- **D1** cannot show up in the clean stress data, so it was proven with deliberately broken *copies* of
+  the data (`after-D1/SCENARIOS.md`). With one corrupt digit (`1O7`) the old build printed a report
+  **2,965 shippable and 311 held cases short and exited 0**; the new build refuses to report, names the
+  file, and exits 1. With an unreadable file the old build printed "could not read" and a full report;
+  the new one stops.
+- **D6:** once D1's `get()` loop waited for every task, D6 could no longer produce a wrong number. The fix
+  removes the ignored one-minute timeout and guarantees shutdown on every exit path.
+
+**Final run (`evidence/after/`):** `stress 500 16` x3, `500 8`, `200 2`, `50 1`: **2,250 runs, 0 wrong,
+0 crashed, 337,500 readers opened and 337,500 closed.** The same holds after the refactors
+(`after-D7/`, `after-refactor/`) and after the improvement (`improvement/`).
+
+**Not serialised (`evidence/after/timing.txt`, `stress 300 <threads>`, 8-core machine):**
+
+| Threads | 1 | 2 | 4 | 8 | 16 |
+|---|---|---|---|---|---|
+| Seconds (two runs) | 44.0 / 39.1 | 21.2 / 24.0 | 15.3 / 17.1 | 12.8 / 13.0 | 11.2 / 15.1 |
+
+16 threads are about 3.5x faster than 1, and every run is correct. No lock is shared across the whole tally.
+
+**The tests have teeth (`evidence/tests/`):** 96 JUnit tests. With D2 or D3 deliberately put back into
+`ProductionTally`, the repeated concurrency test fails **20 out of 20** times (for example, expected 28800
+but was 26624).
+
+## 6. Design notes
+
+### Why each tool, and the alternative I rejected
+
+| Defect | Chosen | Rejected alternative | Why |
+|---|---|---|---|
+| D2 line totals | `ConcurrentHashMap.merge` | `synchronized` around the update, or `Collections.synchronizedMap` | `merge` is atomic **per key** and does not block threads working on other keys. A single lock would make 16 threads take turns, which is the "serialised so it barely runs" the brief rejects. |
+| D3 held cases | `LongAdder` | `AtomicLong`, `synchronized` | Both atomics are correct. `LongAdder` spreads contended adds over several cells, so it scales better when many threads add. Its `sum()` is only exact when nobody is adding, and here it is read once, after every task has finished. `AtomicLong` would be right if the value were needed mid-run. |
+| D4 held-run notes | `ConcurrentHashMap.newKeySet()` | `Collections.synchronizedList` + `synchronized` check-then-add | `Set.add` is an atomic "insert if absent", so the check-then-act race cannot happen. It never throws `ConcurrentModificationException`, and the duplicate check is O(1) instead of an O(n) scan under a global lock. |
+| D5 leak | try-with-resources | `finally { reader.close(); }` | Same effect, but the compiler writes the `finally`, closes in reverse order, and keeps the real exception if `close()` also fails. |
+| D1 lost failures | `submit` + `Future.get()` + domain exception | `Thread.setDefaultUncaughtExceptionHandler`, or logging and continuing | A handler only *observes* that a thread died; the job still prints a total. `get()` hands the failure back to the code that is about to report, so it can refuse to. Logging and continuing is exactly the original bug. |
+| D6 lifecycle | `try (ExecutorService pool = ...)` (Java 19+) | `shutdown()` + `awaitTermination(timeout)` with the result checked | `close()` waits for every task with no timeout to tune, and runs on every exit path. |
+
+**Concurrent tools vs. confinement.** The other sound design is *confinement*: each task tallies its own
+file into a private result, and the main thread adds the results together after `Future.get()`, with no
+shared mutable state at all. I chose the concurrent tools for this lab because each one fixes exactly
+one defect in its own commit, which makes the before-and-after evidence traceable. Confinement would be
+the natural next step if the tally grew more complex. The structure supports it: `ShiftLogReader.readInto`
+already takes the tally it writes to.
+
+### How the structure makes rework runs impossible to miss
+
+1. **Closed set of run kinds.** `ProductionRun` is a `sealed interface permits StandardRun, QualityHoldRun`.
+   Each kind is a `record` that validates itself in its compact constructor.
+2. **No `default` anywhere a run kind is handled.** The two places that must know every kind use
+   exhaustive pattern `switch`es: `ProductionTally.record` (counting) and `ShiftLogFormat.format` (text name).
+3. **Proof, not a promise** (`evidence/after-refactor/rework-compile-check.txt`): adding `ReworkRun` to
+   `permits` makes `javac` fail with *"the switch statement does not cover all possible input values"* at
+   `ProductionTally.record`. Once that is handled it fails again at `ShiftLogFormat.format`. The compiler
+   walks the developer to every place that needs a decision about rework.
+4. **Before the code supports it, rework data cannot vanish.** `ShiftLogFormat.parse` is the only place
+   that maps text to a kind, and an unknown type is rejected, never skipped. A `REWORK` line today appears
+   in the report as an excluded record with its `file:line` (`evidence/improvement/rework-line.txt`),
+   instead of being dropped silently as it was before (`evidence/after-D7/rework-line-before.txt`).
+
+So adding rework means: one record (`ReworkRun`) with its own counting rules, one `case` in `record`, one
+`case` in `format`, one `case` in `parse`. The compiler forces the first three; the reconciliation
+report exposes the fourth if it is forgotten.
+
+### Structure
+
+One 200-line class did seven jobs. It is now seven packages with one reason to change each: `domain`
+(run kinds), `parsing` (the text format), `io` (finding and opening logs), `tally` (counting in
+parallel), `report` (what the plant reads), `stress` (proof under load), `datagen` (sample data), plus
+`cli`, which only wires them together. Constructors only assign fields; collaborators are passed in
+(`ShiftLogReader` depends on the `LogOpener` interface, so tests can make opening fail). The reader
+counters that were `static` globals are now instance state. `TallyResult` is an immutable record with
+defensive copies, because a `final` reference to a live concurrent map would not be enough. The output of
+`run` is unchanged line for line, and `generate` reproduces the original data files byte for byte
+(`evidence/after-refactor/generate-vs-original-data.txt`).
+
+## 7. Improvement beyond the brief: nightly reconciliation
+
+**What it does.** Every night the report ends with a line such as:
+
+```
+Reconciliation: 9000 records read = 8260 standard + 740 quality-hold + 0 rejected
+All records accounted for.
+```
+
+A line that cannot be counted (a typo, a truncated line, or a run type the code does not support yet,
+such as REWORK) is **set aside, not fatal and not dropped**. The totals print under a banner that
+cannot be missed, the line is listed with its `file:line`, and the job exits with code **2** so the
+scheduler flags the morning:
+
+```
+RECONCILIATION FAILED: 1 records excluded from the totals below
+...the usual totals...
+Reconciliation: 9000 records read = 8259 standard + 740 quality-hold + 1 rejected
+  excluded data\LINE_B_shift07.log:30: invalid record 'LINE_B,LINE_B-S7-30,STANDARD,1O7': ...
+```
+
+A log that cannot be read at all still stops the job (exit **1**), because then nobody knows how much is
+missing (`evidence/improvement/unreadable-log.txt`).
+
+**Why it matters to this business.** The team re-counts by hand because nothing in the old report showed
+that every record was counted. Fixing the races makes the numbers right; the reconciliation makes it
+*visible* that they are right, every morning, without anyone recounting. It also answers the plant
+manager's second worry directly: if rework lines start appearing before the code is ready, they show up
+by file and line instead of vanishing (`evidence/improvement/rework-line.txt`). One bad line no longer costs
+the whole report, and it is never silently swallowed.
+
+**Why this is not hiding a failure.** The failure is reported three ways: a banner above the totals, the
+exact location, and a non-zero exit code. The stress harness treats any run with a rejected record as
+wrong (`StressHarnessTest.aRunWithRejectedRecordsIsWrongEvenIfTotalsMatch`). The read count comes from the
+reader, independently of the counters, so a future change that drops a line without counting it breaks the
+equation and prints `RECONCILIATION FAILED: N records read but M accounted for`.
+
+## 8. Live review: putting a defect back
+
+| Defect put back | Prediction for `stress 200 16` |
+|---|---|
+| D5 (no try-with-resources) | All runs correct; `closed` is far below `opened`. Deterministic: also on 1 thread. |
+| D4 (`ArrayList` + scan) | Crashed runs return (`ConcurrentModificationException`), notes below 740, and with D1 fixed each crash is a *failed run naming the file*, not a silent wrong total. |
+| D2 (`HashMap` get + put) | Most runs wrong with grand total *below* 822257, never above; held cases correct; no crashes. Zero wrong runs on 1 thread. |
+| D3 (`long` field) | Some runs wrong in held cases only (held records are about 8% of lines, so less often than D2). |
+| D1 (`execute`, swallowed `IOException`) | Clean data: no visible change. With an unreadable log: a full-looking report and exit 0, with that log silently missing. (A corrupt *line* is now handled by the reconciliation, not D1.) |
+| D7 (string `if/else`, no `else`) | Clean data: no change. A REWORK line disappears from the totals and the reconciliation shows `records read` greater than `accounted for`. |
