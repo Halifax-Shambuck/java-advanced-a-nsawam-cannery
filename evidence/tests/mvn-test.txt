@@ -1,0 +1,15 @@
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.184 s -- in com.amalitech.cannery.datagen.DataGeneratorTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.246 s -- in com.amalitech.cannery.domain.ProductionRunTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.amalitech.cannery.io.ShiftLogDirectoryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in com.amalitech.cannery.io.TrackedLogOpenerTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.087 s -- in com.amalitech.cannery.parsing.ShiftLogFormatTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.amalitech.cannery.report.StressReportTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.amalitech.cannery.report.TallyReportTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.amalitech.cannery.stress.ExpectedTotalsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.893 s -- in com.amalitech.cannery.stress.StressHarnessTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.486 s -- in com.amalitech.cannery.tally.ProductionTallyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.282 s -- in com.amalitech.cannery.tally.ShiftLogReaderTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.121 s -- in com.amalitech.cannery.tally.TallyJobTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.amalitech.cannery.tally.TallyResultTest
+[INFO] Tests run: 84, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

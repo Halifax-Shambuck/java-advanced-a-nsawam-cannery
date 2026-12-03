@@ -1,0 +1,10 @@
+Mutation check: defect D2 put back in ProductionTally (HashMap + getOrDefault/put), then 'mvn test'.
+
+[ERROR] Tests run: 22, Failures: 20, Errors: 0, Skipped: 0, Time elapsed: 0.649 s <<< FAILURE! -- in com.amalitech.cannery.tally.ProductionTallyTest
+[ERROR] com.amalitech.cannery.tally.ProductionTallyTest.concurrentRecordingLosesNothing()[1] -- Time elapsed: 0.101 s <<< FAILURE!
+	org.opentest4j.AssertionFailedError: expected: <28800> but was: <26624>
+	Suppressed: org.opentest4j.AssertionFailedError: expected: <28800> but was: <26624>
+[ERROR] com.amalitech.cannery.tally.ProductionTallyTest.concurrentRecordingLosesNothing()[2] -- Time elapsed: 0.023 s <<< FAILURE!
+	org.opentest4j.AssertionFailedError: expected: <28800> but was: <24510>
+	Suppressed: org.opentest4j.AssertionFailedError: expected: <28800> but was: <24510>
+[ERROR] com.amalitech.cannery.tally.ProductionTallyTest.concurrentRecordingLosesNothing()[3] -- Time elapsed: 0.018 s <<< FAILURE!
