@@ -238,7 +238,7 @@ report exposes the fourth if it is forgotten.
 
 One 200-line class did seven jobs. It is now seven packages with one reason to change each: `domain`
 (run kinds), `parsing` (the text format), `io` (finding and opening logs), `tally` (counting in
-parallel), `report` (what the plant reads), `stress` (proof under load), `datagen` (sample data), plus
+parallel), `report` (what the plant reads), `stress` (proof under load), `samples` (sample logs), plus
 `cli`, which only wires them together. Constructors only assign fields; collaborators are passed in
 (`ShiftLogReader` depends on the `LogOpener` interface, so tests can make opening fail). The reader
 counters that were `static` globals are now instance state. `TallyResult` is an immutable record with

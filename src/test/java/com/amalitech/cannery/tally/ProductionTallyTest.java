@@ -71,15 +71,17 @@ class ProductionTallyTest {
 
   private void recordBatch(int threadId, CountDownLatch startTogether) {
     awaitStart(startTogether);
-    for (int run = 0; run < RUNS_PER_THREAD; run++) {
-      tally.record(runFor(threadId, run));
+    for (int runIndex = 0; runIndex < RUNS_PER_THREAD; runIndex++) {
+      tally.record(runFor(threadId, runIndex));
     }
   }
 
-  private static ProductionRun runFor(int threadId, int run) {
-    String lineId = "LINE_" + (char) ('A' + run % 3);
-    String runId = threadId + "-" + run;
-    return run % 10 == 0 ? new QualityHoldRun(lineId, runId, 2) : new StandardRun(lineId, runId, 1);
+  private static ProductionRun runFor(int threadId, int runIndex) {
+    String lineId = "LINE_" + (char) ('A' + runIndex % 3);
+    String runId = threadId + "-" + runIndex;
+    return runIndex % 10 == 0
+        ? new QualityHoldRun(lineId, runId, 2)
+        : new StandardRun(lineId, runId, 1);
   }
 
   private static void awaitStart(CountDownLatch startTogether) {

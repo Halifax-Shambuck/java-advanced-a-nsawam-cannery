@@ -1,4 +1,4 @@
-package com.amalitech.cannery.datagen;
+package com.amalitech.cannery.samples;
 
 import com.amalitech.cannery.domain.ProductionRun;
 import com.amalitech.cannery.domain.QualityHoldRun;
@@ -17,7 +17,7 @@ import java.util.Random;
  * Writes a reproducible day of sample shift logs and the known correct answer for them. The fixed
  * seed makes every generation identical, so the stress harness always has the same answer key.
  */
-public final class DataGenerator {
+public final class SampleLogGenerator {
 
   public static final int LOG_COUNT = 150;
 
@@ -32,7 +32,7 @@ public final class DataGenerator {
   private final Path directory;
   private final ShiftLogFormat format;
 
-  public DataGenerator(Path directory, ShiftLogFormat format) {
+  public SampleLogGenerator(Path directory, ShiftLogFormat format) {
     this.directory = directory;
     this.format = format;
   }

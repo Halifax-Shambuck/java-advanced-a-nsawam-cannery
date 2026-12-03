@@ -53,7 +53,7 @@ src/main/java/com/amalitech/cannery/
   tally/     ProductionTally (thread-safe totals), ShiftLogReader, TallyJob (parallel), results
   report/    the morning report and the stress summary
   stress/    the stress harness and the answer key (EXPECTED.txt)
-  datagen/   the sample-data generator
+  samples/   the sample-log generator
 evidence/
   before/          the starter, unchanged: wrong, crashing, leaking
   after-D5 ... D3  after each concurrency/IO fix, one defect per commit

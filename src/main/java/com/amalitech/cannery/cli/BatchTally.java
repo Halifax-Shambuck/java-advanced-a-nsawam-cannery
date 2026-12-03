@@ -1,11 +1,11 @@
 package com.amalitech.cannery.cli;
 
-import com.amalitech.cannery.datagen.DataGenerator;
 import com.amalitech.cannery.io.ShiftLogDirectory;
 import com.amalitech.cannery.io.TrackedLogOpener;
 import com.amalitech.cannery.parsing.ShiftLogFormat;
 import com.amalitech.cannery.report.StressReport;
 import com.amalitech.cannery.report.TallyReport;
+import com.amalitech.cannery.samples.SampleLogGenerator;
 import com.amalitech.cannery.stress.ExpectedTotals;
 import com.amalitech.cannery.stress.StressHarness;
 import com.amalitech.cannery.stress.StressSettings;
@@ -62,9 +62,10 @@ public final class BatchTally {
   }
 
   private static void generate() throws IOException {
-    ExpectedTotals expected = new DataGenerator(DATA_DIRECTORY, new ShiftLogFormat()).generate();
-    System.out.println("Generated " + DataGenerator.LOG_COUNT + " files. Expected: grand total "
-        + expected.grandShippable() + ", held cases " + expected.heldCases() + ", "
+    SampleLogGenerator generator = new SampleLogGenerator(DATA_DIRECTORY, new ShiftLogFormat());
+    ExpectedTotals expected = generator.generate();
+    System.out.println("Generated " + SampleLogGenerator.LOG_COUNT + " files. Expected: "
+        + "grand total " + expected.grandShippable() + ", held cases " + expected.heldCases() + ", "
         + expected.heldRuns() + " held-run notes.");
   }
 

@@ -30,8 +30,8 @@ public final class StressHarness {
     int wrongRuns = 0;
     int crashedRuns = 0;
     List<String> sampleFailures = new ArrayList<>();
-    for (int run = 0; run < settings.runs(); run++) {
-      RunCheck check = checkOneRun(run, settings.threads());
+    for (int runNumber = 0; runNumber < settings.runs(); runNumber++) {
+      RunCheck check = checkOneRun(runNumber, settings.threads());
       if (check.crashed()) {
         crashedRuns++;
       }
@@ -46,20 +46,21 @@ public final class StressHarness {
         logOpener.openedCount(), logOpener.closedCount());
   }
 
-  private RunCheck checkOneRun(int run, int threads) throws IOException, InterruptedException {
+  private RunCheck checkOneRun(int runNumber, int threads)
+      throws IOException, InterruptedException {
     try {
       TallyResult result = job.tally(threads);
       boolean correct = expected.matches(result) && result.reconciliation().isClean();
-      return new RunCheck(correct, false, describe(run, result));
+      return new RunCheck(correct, false, describe(runNumber, result));
     } catch (TallyFailedException failure) {
-      String description = "run " + run + ": a worker task failed: " + failure.getMessage()
+      String description = "run " + runNumber + ": a worker task failed: " + failure.getMessage()
           + ": " + failure.getCause();
       return new RunCheck(false, true, description);
     }
   }
 
-  private String describe(int run, TallyResult result) {
-    return "run " + run
+  private String describe(int runNumber, TallyResult result) {
+    return "run " + runNumber
         + ": grand " + result.grandShippableTotal() + " (expected " + expected.grandShippable()
         + "), held cases " + result.heldCases() + " (expected " + expected.heldCases()
         + "), held-run notes " + result.heldRunCount() + " (expected " + expected.heldRuns()

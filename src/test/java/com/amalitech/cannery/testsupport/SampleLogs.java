@@ -42,8 +42,8 @@ public final class SampleLogs {
 
   private static String[] logLines(String lineId, int logIndex) {
     List<String> lines = new ArrayList<>();
-    for (int run = 1; run <= STANDARD_RUNS_PER_LOG; run++) {
-      String runId = lineId + "-L" + logIndex + "-" + run;
+    for (int runNumber = 1; runNumber <= STANDARD_RUNS_PER_LOG; runNumber++) {
+      String runId = lineId + "-L" + logIndex + "-" + runNumber;
       lines.add(lineId + "," + runId + ",STANDARD," + STANDARD_CASES);
     }
     lines.add(lineId + "," + lineId + "-L" + logIndex + "-held,QUALITY_HOLD," + HELD_CASES);
