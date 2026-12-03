@@ -24,14 +24,14 @@ mvn compile                     # build
 mvn test                        # 96 unit and integration tests, including repeated concurrency tests
 
 # run the night job once: the line totals, then the reconciliation
-java -cp target/classes com.amalitech.cannery.cli.BatchTally run
+java -cp target/classes com.nsawam.cannery.cli.BatchTally run
 
 # stress: runs the whole job many times and compares each result with the known answer
-java -cp target/classes com.amalitech.cannery.cli.BatchTally stress           # 200 runs, 16 threads
-java -cp target/classes com.amalitech.cannery.cli.BatchTally stress 500 8     # runs, then threads
+java -cp target/classes com.nsawam.cannery.cli.BatchTally stress           # 200 runs, 16 threads
+java -cp target/classes com.nsawam.cannery.cli.BatchTally stress 500 8     # runs, then threads
 
 # regenerate the sample data (optional: rewrites data/ and data/EXPECTED.txt identically)
-java -cp target/classes com.amalitech.cannery.cli.BatchTally generate
+java -cp target/classes com.nsawam.cannery.cli.BatchTally generate
 ```
 
 ### Exit codes of `run`
@@ -45,7 +45,7 @@ java -cp target/classes com.amalitech.cannery.cli.BatchTally generate
 ## Layout
 
 ```
-src/main/java/com/amalitech/cannery/
+src/main/java/com/nsawam/cannery/
   cli/       BatchTally: the commands; wires everything together
   domain/    ProductionRun (sealed) with StandardRun and QualityHoldRun records
   parsing/   ShiftLogFormat: the text form of a log line, both ways
