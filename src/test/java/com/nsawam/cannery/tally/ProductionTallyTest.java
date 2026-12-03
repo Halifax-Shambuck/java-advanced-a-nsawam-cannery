@@ -21,6 +21,10 @@ class ProductionTallyTest {
 
   private static final int THREADS = 16;
   private static final int RUNS_PER_THREAD = 2_000;
+  private static final int PRODUCTION_LINES = 3;
+  private static final int HOLD_EVERY_NTH_RUN = 10;
+  private static final long STANDARD_CASES_PER_RUN = 1;
+  private static final long HELD_CASES_PER_RUN = 2;
 
   private final ProductionTally tally = new ProductionTally();
 
@@ -77,11 +81,11 @@ class ProductionTallyTest {
   }
 
   private static ProductionRun runFor(int threadId, int runIndex) {
-    String lineId = "LINE_" + (char) ('A' + runIndex % 3);
+    String lineId = "LINE_" + (char) ('A' + runIndex % PRODUCTION_LINES);
     String runId = threadId + "-" + runIndex;
-    return runIndex % 10 == 0
-        ? new QualityHoldRun(lineId, runId, 2)
-        : new StandardRun(lineId, runId, 1);
+    return runIndex % HOLD_EVERY_NTH_RUN == 0
+        ? new QualityHoldRun(lineId, runId, HELD_CASES_PER_RUN)
+        : new StandardRun(lineId, runId, STANDARD_CASES_PER_RUN);
   }
 
   private static void awaitStart(CountDownLatch startTogether) {
@@ -94,11 +98,12 @@ class ProductionTallyTest {
   }
 
   private static void assertExactTotals(TallyResult result) {
-    int heldPerThread = RUNS_PER_THREAD / 10;
+    int heldPerThread = RUNS_PER_THREAD / HOLD_EVERY_NTH_RUN;
     int standardPerThread = RUNS_PER_THREAD - heldPerThread;
     assertAll(
-        () -> assertEquals((long) THREADS * standardPerThread, result.grandShippableTotal()),
-        () -> assertEquals(2L * THREADS * heldPerThread, result.heldCases()),
+        () -> assertEquals(
+            THREADS * standardPerThread * STANDARD_CASES_PER_RUN, result.grandShippableTotal()),
+        () -> assertEquals(THREADS * heldPerThread * HELD_CASES_PER_RUN, result.heldCases()),
         () -> assertEquals(THREADS * heldPerThread, result.heldRunCount()),
         () -> assertEquals(
             (long) THREADS * standardPerThread, result.reconciliation().standardRecords()),

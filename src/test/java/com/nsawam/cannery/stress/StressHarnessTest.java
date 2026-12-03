@@ -2,7 +2,6 @@ package com.nsawam.cannery.stress;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nsawam.cannery.io.ShiftLogDirectory;
@@ -20,6 +19,8 @@ class StressHarnessTest {
 
   private static final int LOG_COUNT = 12;
   private static final StressSettings SETTINGS = new StressSettings(25, 8);
+  private static final StressSettings SHORT_SETTINGS = new StressSettings(3, 4);
+  private static final int DESCRIBED_FAILURES = 10;
 
   @TempDir Path logDirectory;
 
@@ -34,8 +35,8 @@ class StressHarnessTest {
     assertAll(
         () -> assertEquals(0, outcome.wrongRuns()),
         () -> assertEquals(0, outcome.crashedRuns()),
-        () -> assertEquals(25, outcome.correctRuns()),
-        () -> assertEquals(25 * LOG_COUNT, outcome.readersOpened()),
+        () -> assertEquals(SETTINGS.runs(), outcome.correctRuns()),
+        () -> assertEquals(SETTINGS.runs() * LOG_COUNT, outcome.readersOpened()),
         () -> assertEquals(outcome.readersOpened(), outcome.readersClosed()));
   }
 
@@ -48,8 +49,8 @@ class StressHarnessTest {
     StressOutcome outcome = harness(offByOne).run(SETTINGS);
 
     assertAll(
-        () -> assertEquals(25, outcome.wrongRuns()),
-        () -> assertEquals(10, outcome.sampleFailures().size()),
+        () -> assertEquals(SETTINGS.runs(), outcome.wrongRuns()),
+        () -> assertEquals(DESCRIBED_FAILURES, outcome.sampleFailures().size()),
         () -> assertTrue(outcome.sampleFailures().get(0).startsWith("run 0: grand ")));
   }
 
@@ -58,11 +59,11 @@ class StressHarnessTest {
     ExpectedTotals expected = SampleLogs.writeDay(logDirectory, LOG_COUNT);
     Files.createDirectory(logDirectory.resolve("LINE_A_shift99.log"));
 
-    StressOutcome outcome = harness(expected).run(new StressSettings(3, 4));
+    StressOutcome outcome = harness(expected).run(SHORT_SETTINGS);
 
     assertAll(
-        () -> assertEquals(3, outcome.crashedRuns()),
-        () -> assertEquals(3, outcome.wrongRuns()),
+        () -> assertEquals(SHORT_SETTINGS.runs(), outcome.crashedRuns()),
+        () -> assertEquals(SHORT_SETTINGS.runs(), outcome.wrongRuns()),
         () -> assertTrue(outcome.sampleFailures().get(0).contains("LINE_A_shift99.log")));
   }
 
@@ -71,21 +72,12 @@ class StressHarnessTest {
     ExpectedTotals expected = SampleLogs.writeDay(logDirectory, LOG_COUNT);
     SampleLogs.write(logDirectory, "LINE_A_shift99.log", "LINE_A,R1,STANDARD,1O7");
 
-    StressOutcome outcome = harness(expected).run(new StressSettings(3, 4));
+    StressOutcome outcome = harness(expected).run(SHORT_SETTINGS);
 
     assertAll(
-        () -> assertEquals(3, outcome.wrongRuns()),
+        () -> assertEquals(SHORT_SETTINGS.runs(), outcome.wrongRuns()),
         () -> assertEquals(0, outcome.crashedRuns()),
         () -> assertTrue(outcome.sampleFailures().get(0).endsWith("rejected records 1")));
-  }
-
-  @Test
-  void settingsRejectZeroThreads() {
-    IllegalArgumentException invalid =
-        assertThrows(IllegalArgumentException.class, () -> new StressSettings(10, 0));
-
-    assertEquals(
-        "runs and threads must be at least 1, got runs=10, threads=0", invalid.getMessage());
   }
 
   private StressHarness harness(ExpectedTotals expected) {

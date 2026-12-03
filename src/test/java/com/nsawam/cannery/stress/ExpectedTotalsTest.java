@@ -19,27 +19,51 @@ class ExpectedTotalsTest {
 
   private static final ExpectedTotals EXPECTED = new ExpectedTotals(100, 7, 1);
   private static final Reconciliation CLEAN = new Reconciliation(0, 0, 0, List.of());
+  private static final Map<String, Long> CORRECT_SHIPPABLE = Map.of("LINE_A", 100L);
+  private static final Set<String> CORRECT_NOTES = Set.of("note");
 
   @TempDir Path directory;
 
   @Test
-  void writesAndReadsTheAnswerKeyFormat() throws IOException {
+  void writesGrandHeldAndHeldRunsOnOneLine() throws IOException {
     Path file = directory.resolve(ExpectedTotals.FILE_NAME);
 
     EXPECTED.write(file);
 
     assertEquals("100,7,1\n", Files.readString(file));
+  }
+
+  @Test
+  void readsBackWhatItWrote() throws IOException {
+    Path file = directory.resolve(ExpectedTotals.FILE_NAME);
+    EXPECTED.write(file);
+
     assertEquals(EXPECTED, ExpectedTotals.read(file));
   }
 
   @Test
-  void matchesOnlyWhenEveryFigureAgrees() {
-    TallyResult correct = new TallyResult(Map.of("LINE_A", 100L), 7, Set.of("note"), CLEAN);
-    TallyResult heldShort = new TallyResult(Map.of("LINE_A", 100L), 6, Set.of("note"), CLEAN);
-    TallyResult noteMissing = new TallyResult(Map.of("LINE_A", 100L), 7, Set.of(), CLEAN);
+  void matchesWhenEveryFigureAgrees() {
+    assertTrue(EXPECTED.matches(new TallyResult(CORRECT_SHIPPABLE, 7, CORRECT_NOTES, CLEAN)));
+  }
 
-    assertTrue(EXPECTED.matches(correct));
+  @Test
+  void doesNotMatchWhenTheGrandTotalDiffers() {
+    TallyResult grandShort = new TallyResult(Map.of("LINE_A", 99L), 7, CORRECT_NOTES, CLEAN);
+
+    assertFalse(EXPECTED.matches(grandShort));
+  }
+
+  @Test
+  void doesNotMatchWhenHeldCasesDiffer() {
+    TallyResult heldShort = new TallyResult(CORRECT_SHIPPABLE, 6, CORRECT_NOTES, CLEAN);
+
     assertFalse(EXPECTED.matches(heldShort));
+  }
+
+  @Test
+  void doesNotMatchWhenAHoldNoteIsMissing() {
+    TallyResult noteMissing = new TallyResult(CORRECT_SHIPPABLE, 7, Set.of(), CLEAN);
+
     assertFalse(EXPECTED.matches(noteMissing));
   }
 }
