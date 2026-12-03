@@ -1,0 +1,11 @@
+Independent reference totals, computed from data/*.log with awk (no Java involved):
+  cat data/*.log | tr -d '\r' | awk -F, '$3=="STANDARD"{s[$1]+=$4; g+=$4} $3=="QUALITY_HOLD"{h+=$4; n++} END{...}'
+
+Shippable cases per line:
+  LINE_A: 272569
+  LINE_B: 275978
+  LINE_C: 273710
+Held cases: 73815 (740 held runs)
+Grand shippable total: 822257
+
+Matches data/EXPECTED.txt (822257,73815,740). The program's "run" output must equal this.
