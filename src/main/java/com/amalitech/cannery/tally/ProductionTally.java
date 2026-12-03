@@ -18,8 +18,8 @@ import java.util.concurrent.atomic.LongAdder;
  */
 public final class ProductionTally {
 
-  // merge() adds to a line's total as one atomic step per key: two threads adding to the same
-  // line can no longer overwrite each other (the original lost update).
+  // merge() reads, adds and writes a line's total as one atomic step, so two threads adding to the
+  // same line cannot overwrite each other's update.
   private final Map<String, Long> shippableByLine = new ConcurrentHashMap<>();
   // LongAdder because many threads add and the total is read once, after every task has finished.
   private final LongAdder heldCases = new LongAdder();

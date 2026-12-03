@@ -50,8 +50,8 @@ class ProductionTallyTest {
         () -> assertEquals(Set.of("Held: 40 cases on LINE_A, run R1"), result.holdNotes()));
   }
 
-  // Many threads hammer the same three lines at once. With the original HashMap, long field or
-  // ArrayList, this loses updates or throws; it must be exact on every repetition.
+  // Many threads record into the same three lines at once, so any update that is not atomic loses
+  // counts. A race shows only on an unlucky interleaving, which is why the test repeats.
   @RepeatedTest(20)
   void concurrentRecordingLosesNothing() throws Exception {
     CountDownLatch startTogether = new CountDownLatch(1);

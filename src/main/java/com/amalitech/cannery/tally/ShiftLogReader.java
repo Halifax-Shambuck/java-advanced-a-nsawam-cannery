@@ -28,8 +28,8 @@ public final class ShiftLogReader {
    * @throws UncheckedIOException if the log cannot be read, since then nobody knows what it held
    */
   public void readInto(Path log, ProductionTally tally) {
-    // Must close on every exit, a bad line mid-file included: unclosed readers exhausted the
-    // server's open files.
+    // Must close on every exit, a failed read included: an unclosed reader keeps its file handle
+    // until garbage collection, and one night opens thousands of logs.
     try (BufferedReader reader = logOpener.open(log)) {
       int lineNumber = 0;
       String text;

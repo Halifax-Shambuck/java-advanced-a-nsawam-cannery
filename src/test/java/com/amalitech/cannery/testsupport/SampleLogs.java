@@ -23,8 +23,12 @@ public final class SampleLogs {
   }
 
   /**
-   * Writes {@code logCount} logs, each with nine standard runs of 10 cases and one held run of 5
-   * cases, and returns the correct answer for them.
+   * Writes {@code logCount} logs that take turns across the production lines, each holding
+   * {@link #STANDARD_RUNS_PER_LOG} standard runs of {@link #STANDARD_CASES} cases and one held run
+   * of {@link #HELD_CASES} cases.
+   *
+   * @return the totals the logs must tally to, worked out from these constants rather than by the
+   *     code under test, so a test cannot pass by agreeing with its own mistake
    */
   public static ExpectedTotals writeDay(Path directory, int logCount) throws IOException {
     for (int logIndex = 0; logIndex < logCount; logIndex++) {

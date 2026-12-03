@@ -48,8 +48,8 @@ public final class TallyJob {
     return pendingLogs;
   }
 
-  // A log that failed must stop the night's report: partial totals printed as final were the
-  // silent miscount the plant could not explain.
+  // A log that failed must stop the night's report: totals missing a whole log still look normal,
+  // so nobody would know to re-count.
   private static void awaitLog(Path log, Future<?> result) throws InterruptedException {
     try {
       result.get();
