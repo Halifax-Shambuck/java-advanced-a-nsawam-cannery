@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 
-/** Reads one shift log, line by line, into a tally. */
 public final class ShiftLogReader {
 
   private final LogOpener logOpener;

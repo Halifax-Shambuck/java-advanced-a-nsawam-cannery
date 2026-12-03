@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** The folder holding one day's shift logs. */
 public final class ShiftLogDirectory {
 
   private static final String LOG_PATTERN = "*.log";
