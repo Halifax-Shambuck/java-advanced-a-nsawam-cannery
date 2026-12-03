@@ -1,0 +1,2 @@
+generate (new code, run in an empty temp folder) compared with the committed data/ folder:
+IDENTICAL: all 150 logs and EXPECTED.txt match byte for byte (ignoring CRLF)

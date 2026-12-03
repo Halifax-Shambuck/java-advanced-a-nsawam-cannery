@@ -13,21 +13,22 @@ what it reports.
 
 ## Running it
 
-Plain Java, no external dependencies. You need JDK 21. Sample data is already in `data/`.
+Plain Java, no external runtime dependencies. You need JDK 21+ and Maven. Sample data is already
+in `data/`. Run the commands from the repository root (the job reads `data/` from there).
 
 ```bash
-javac -d target/classes src/main/java/BatchTally.java
+mvn compile
 
 # run the job once and print the line totals
-java -cp target/classes BatchTally run
+java -cp target/classes com.amalitech.cannery.cli.BatchTally run
 
-# reproduce the failures: runs the job many times and compares each result
+# stress: runs the job many times and compares each result
 # with the known correct answer (default 200 runs on 16 threads)
-java -cp target/classes BatchTally stress
-java -cp target/classes BatchTally stress 500 8     # runs, then threads
+java -cp target/classes com.amalitech.cannery.cli.BatchTally stress
+java -cp target/classes com.amalitech.cannery.cli.BatchTally stress 500 8     # runs, then threads
 
 # regenerate the sample data (optional; rewrites data/ and the expected answer)
-java -cp target/classes BatchTally generate
+java -cp target/classes com.amalitech.cannery.cli.BatchTally generate
 ```
 
 Run `stress` first, before changing anything. It is your evidence: note how many runs

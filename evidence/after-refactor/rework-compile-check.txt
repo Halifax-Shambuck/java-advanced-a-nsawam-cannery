@@ -1,0 +1,17 @@
+Compile check after the package refactor: in a temporary copy of the source, ReworkRun was added
+to ProductionRun's permits list (and as a record). Nothing else was changed. javac output:
+
+src\main\java\com\amalitech\cannery\tally\ProductionTally.java:30: error: the switch statement does not cover all possible input values
+    switch (run) {
+    ^
+1 error
+javac exit code: 1
+
+Second pass: the counting switch in ProductionTally was given a 'case ReworkRun' (temp copy only).
+javac output:
+
+src\main\java\com\amalitech\cannery\parsing\ShiftLogFormat.java:43: error: the switch expression does not cover all possible input values
+    String runType = switch (run) {
+                     ^
+1 error
+javac exit code: 1

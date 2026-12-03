@@ -5,12 +5,15 @@ import com.amalitech.cannery.domain.QualityHoldRun;
 import com.amalitech.cannery.domain.StandardRun;
 
 /**
- * Turns one shift-log line ({@code LINE_A,LINE_A-S5-11,QUALITY_HOLD,101}) into a production run.
+ * The text form of a shift-log line, {@code LINE_A,LINE_A-S5-11,QUALITY_HOLD,101}, in both
+ * directions.
  *
- * <p>This is the only place that knows the text form of each run type. A type it does not know is
- * rejected, never skipped, so a new kind of run in the logs cannot vanish from the totals.
+ * <p>This is the only place that knows the text name of each run type. Parsing rejects a type it
+ * does not know instead of skipping it, so a new kind of run in the logs cannot vanish from the
+ * totals; formatting switches over the sealed type, so it stops compiling until a new kind has a
+ * text name.
  */
-public final class ShiftLogParser {
+public final class ShiftLogFormat {
 
   private static final String FIELD_SEPARATOR = ",";
   private static final int FIELD_COUNT = 4;
@@ -25,7 +28,8 @@ public final class ShiftLogParser {
     String[] fields = record.split(FIELD_SEPARATOR, -1);
     if (fields.length != FIELD_COUNT) {
       throw new MalformedRecordException(
-          "expected " + FIELD_COUNT + " fields but found " + fields.length + " in '" + record + "'");
+          "expected " + FIELD_COUNT + " fields but found " + fields.length
+              + " in '" + record + "'");
     }
     try {
       return toRun(fields);
@@ -33,6 +37,15 @@ public final class ShiftLogParser {
       throw new MalformedRecordException(
           "invalid record '" + record + "': " + invalid.getMessage(), invalid);
     }
+  }
+
+  public String format(ProductionRun run) {
+    String runType = switch (run) {
+      case StandardRun standard -> STANDARD;
+      case QualityHoldRun held -> QUALITY_HOLD;
+    };
+    return String.join(
+        FIELD_SEPARATOR, run.lineId(), run.runId(), runType, Long.toString(run.cases()));
   }
 
   private ProductionRun toRun(String[] fields) {

@@ -1,0 +1,26 @@
+Exception in thread "main" com.amalitech.cannery.tally.TallyFailedException: Failed to tally shift log data\LINE_B_shift07.log
+	at com.amalitech.cannery.tally.TallyJob.awaitLog(TallyJob.java:57)
+	at com.amalitech.cannery.tally.TallyJob.tally(TallyJob.java:33)
+	at com.amalitech.cannery.cli.BatchTally.run(BatchTally.java:47)
+	at com.amalitech.cannery.cli.BatchTally.main(BatchTally.java:41)
+Caused by: com.amalitech.cannery.parsing.MalformedRecordException: data\LINE_B_shift07.log:30: invalid record 'LINE_B,LINE_B-S7-30,STANDARD,1O7': For input string: "1O7"
+	at com.amalitech.cannery.tally.ShiftLogReader.parseAt(ShiftLogReader.java:42)
+	at com.amalitech.cannery.tally.ShiftLogReader.readInto(ShiftLogReader.java:31)
+	at com.amalitech.cannery.tally.TallyJob.lambda$submitEveryLog$0(TallyJob.java:45)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: com.amalitech.cannery.parsing.MalformedRecordException: invalid record 'LINE_B,LINE_B-S7-30,STANDARD,1O7': For input string: "1O7"
+	at com.amalitech.cannery.parsing.ShiftLogFormat.parse(ShiftLogFormat.java:38)
+	at com.amalitech.cannery.tally.ShiftLogReader.parseAt(ShiftLogReader.java:40)
+	... 7 more
+Caused by: java.lang.NumberFormatException: For input string: "1O7"
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Long.parseLong(Long.java:594)
+	at java.base/java.lang.Long.parseLong(Long.java:698)
+	at com.amalitech.cannery.parsing.ShiftLogFormat.toRun(ShiftLogFormat.java:54)
+	at com.amalitech.cannery.parsing.ShiftLogFormat.parse(ShiftLogFormat.java:35)
+	... 8 more
+exit code: 1
